@@ -45,6 +45,21 @@ describe("commands/hash-pw", function() {
             });
         });
     });
+    it('uses a bcrypt cost factor of at least 10',function(done) {
+        sinon.stub(prompt,"read").resolves("a-test-password");
+
+        command({},result).then(function() {
+            try {
+                result.log.calledOnce.should.be.true();
+                var hash = result.log.firstCall.args[0];
+                var rounds = parseInt(hash.split("$")[2],10);
+                rounds.should.be.aboveOrEqual(10);
+                done();
+            } catch(err) {
+                done(err);
+            }
+        }).catch(done);
+    });
     it('ignores blank password',function(done) {
         sinon.stub(prompt,"read").resolves("")
 
